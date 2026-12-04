@@ -358,6 +358,7 @@
       <label class="dropzone" for="img-input">
         <div style="font-weight:800; font-size:14.5px; color:var(--accent); margin-bottom:3px;">📷 상세페이지 이미지 선택 (여러 장 가능)</div>
         <div class="note" style="margin:0;">이미지 속 글자를 자동으로 읽어서 아래 문구 칸에 넣고 바로 점검해요.</div>
+        <div class="note" style="margin:5px 0 0; color:var(--ok); font-weight:700;">🔒 이미지는 서버로 전송·저장되지 않고 내 기기 브라우저 안에서만 처리돼요.</div>
         <input type="file" id="img-input" accept="image/*" multiple class="hidden">
       </label>
 
@@ -417,8 +418,11 @@
         </div>
         <textarea id="safe-draft-box" readonly style="min-height:96px; margin-bottom:16px;"></textarea>
 
-        <div class="label"><span>발견된 항목 및 대체 제안</span></div>
+        <div class="label"><span>발견된 항목 및 대체 제안</span><span class="sub">법령 기준일: 2026-12-05</span></div>
         <div id="issues-list"></div>
+        <div class="note" style="margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--card-sub); border:1px solid var(--line);">
+          ⚖️ <b>참고용 안내:</b> 본 결과는 사전 예방용 참고 자료이며, 법적 적합성이나 마켓 최종 심의를 보증하지 않습니다. ‘조건부 주의’ 항목(1위·100%·특허 등)은 공인 증빙·근거를 함께 표기할 경우 사용 가능합니다.
+        </div>
       </div>
     </div>
     <div class="card" id="feedback-card" style="grid-column: 1 / -1;">
@@ -468,20 +472,36 @@
   <!-- TAB 3: 안내 -->
   <section id="tab-plan" class="grid hidden">
     <div class="card">
-      <div class="label"><span>세이프셀러 무료 베타 안내</span></div>
-      <p style="font-size:13.5px; color:var(--text-2); margin:0 0 10px;">
+      <div class="label"><span>세이프셀러 무료 베타 안내</span><span class="sub">기준일: 2026-12-05</span></div>
+      <p style="font-size:13.5px; color:var(--text-2); margin:0 0 12px;">
         현재 베타 기간 동안 회원가입 없이 모든 금지어·상세페이지 이미지 OCR 점검 기능을 무료로 쓰실 수 있습니다.
       </p>
-      <div class="issue" style="margin-bottom:0;">
+      <div class="issue" style="margin-bottom:10px; border-left:4px solid var(--ok);">
         <div class="issue-head">
-          <span class="issue-word">주요 점검 기준</span>
-          <span class="issue-law">국내 법령 · 마켓 정책</span>
+          <span class="issue-word">🔒 이미지·문구 보안 안내</span>
+          <span class="issue-law">서버 미전송</span>
         </div>
         <div class="issue-desc" style="margin-bottom:0;">
-          • 화장품법 · 건강기능식품법 · 식품표시광고법 의약품 오인 표현<br>
-          • 표시광고법 최상급·유일·100% 등 실증 필요 표현<br>
-          • 스마트스토어(860px / 20MB)·쿠팡(780px / 10MB) 이미지 규격 및 특수문자·중복 단어
+          업로드하신 상세페이지 이미지와 입력 문구는 외부 서버로 전송되거나 저장되지 않으며, <b>내 폰/PC 브라우저 안에서만</b> OCR 인식과 금지어 점검이 이루어집니다.
         </div>
+      </div>
+      <div class="issue" style="margin-bottom:10px;">
+        <div class="issue-head">
+          <span class="issue-word">주요 점검 기준 및 공식 출처</span>
+          <span class="issue-law">2026-12-05 업데이트</span>
+        </div>
+        <div class="issue-desc" style="margin-bottom:0;">
+          • <b>절대 금지 권장:</b> 화장품법·식품표시광고법·약사법상 의약품·질병 치료 오인 표현, 상표권 침해<br>
+          • <b>조건부 주의(증빙 시 가능):</b> 표시광고법상 ‘1위·100%·최초·항균 99.9%·특허’ 등 객관적 근거·인증번호 병기 필요 표현<br>
+          • <b>이미지 규격:</b> 스마트스토어(가로 860px 이하 / 20MB)·쿠팡(가로 780px 이하 / 10MB)<br>
+          • <b>공식 참고 링크:</b>
+          <a href="https://safety.smartstore.naver.com/main/rules/safety/deceptive" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">스마트스토어 안전거래 가이드</a> ·
+          <a href="https://marketplace.coupang.com/information-center/coupang-intellectual-property-policy" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">쿠팡 지재권 정책</a> ·
+          <a href="https://www.law.go.kr" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">국가법령정보센터</a>
+        </div>
+      </div>
+      <div class="note" style="margin:0;">
+        ⚖️ 본 서비스의 점검 결과는 사전 예방을 돕기 위한 참고 자료이며, 법적 적합성이나 마켓 최종 심의를 보증하지 않습니다.
       </div>
     </div>
   </section>
@@ -658,7 +678,7 @@
 
     setGauge(score, state);
     $("#summary-pills").innerHTML = found.length
-      ? `<span class="pill danger">고위험 ${dCount}</span><span class="pill warn">주의 ${wCount}</span>`
+      ? `<span class="pill danger">사용 금지 권장 ${dCount}</span><span class="pill warn">조건부 주의(증빙 확인) ${wCount}</span>`
       : `<span class="pill ok">위험 표현 없음</span>`;
 
     let html = esc(full), safe = full;
@@ -675,7 +695,7 @@
     $("#issues-list").innerHTML = found.length ? found.map(r => `
       <div class="issue ${r.level}">
         <div class="issue-head">
-          <span class="issue-word"><span class="dot ${r.level}"></span>${esc(r.word)}</span>
+          <span class="issue-word"><span class="dot ${r.level}"></span>${esc(r.word)} <span class="pill ${r.level}" style="font-size:10.5px; padding:2px 7px; margin-left:4px;">${r.level === "danger" ? "금지 권장" : "증빙·조건 확인"}</span></span>
           <span class="issue-law">${esc(r.law)}</span>
         </div>
         <div class="issue-desc">${esc(r.desc)}</div>
