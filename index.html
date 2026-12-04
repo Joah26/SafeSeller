@@ -9,6 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="rules.js"></script>
+<script data-goatcounter="https://proofpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   :root {
     --bg: #f3f5fa;
@@ -420,6 +421,27 @@
         <div id="issues-list"></div>
       </div>
     </div>
+    <div class="card" id="feedback-card" style="grid-column: 1 / -1;">
+      <div class="label">
+        <span>💬 추가할 금지어 · 개선 의견 보내기</span>
+        <span class="sub">익명 가능 · 바로 반영해요</span>
+      </div>
+      <form id="fb-form" style="display:grid; gap:10px;">
+        <div class="chips" id="fb-type-chips" style="margin-bottom:2px;">
+          <button class="chip active" type="button" data-ftype="단어 추가 요청">➕ 금지어 추가 요청</button>
+          <button class="chip" type="button" data-ftype="개선·불편 의견">🛠️ 개선·불편 의견</button>
+          <button class="chip" type="button" data-ftype="정식 버전 알림">🔔 정식 버전 알림</button>
+        </div>
+        <textarea id="fb-msg" placeholder="예: '트러블 케어'도 잡아주면 좋겠어요 / 이런 기능이 필요해요" style="min-height:74px;"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="fb-contact" placeholder="답변받을 이메일 또는 스레드 아이디 (선택)" style="flex:1; min-width:200px;">
+          <button class="btn btn-primary" id="fb-submit" type="submit" style="flex:0 0 auto; min-width:130px;">의견 보내기</button>
+        </div>
+        <div id="fb-done" class="note hidden" style="color:var(--ok); font-weight:700; margin-top:2px;">
+          ✅ 소중한 의견이 전달되었습니다! 빠르게 확인해서 반영할게요.
+        </div>
+      </form>
+    </div>
   </section>
 
   <!-- TAB 2: 내 금지어 & 기록 -->
@@ -488,6 +510,12 @@
   const $$ = (s) => [...document.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
+  function trackEvent(name) {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: "safeseller/" + name, event: true });
+    }
+  }
+
   function showToast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 1900);
@@ -534,12 +562,14 @@
   $("#prod-body").addEventListener("input", updateCounts);
 
   $("#btn-sample").addEventListener("click", () => {
+    trackEvent("sample");
     const s = SAMPLES[curCat] || SAMPLES.cosmetic;
     $("#prod-title").value = s.title; $("#prod-body").value = s.body;
     updateCounts(); runCheck();
   });
 
   $("#btn-hero-try").addEventListener("click", () => {
+    trackEvent("sample");
     $$(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === "check"));
     ["check", "custom", "plan"].forEach(k => $("#tab-" + k).classList.toggle("hidden", k !== "check"));
     const s = SAMPLES[curCat] || SAMPLES.cosmetic;
@@ -598,6 +628,7 @@
     const body = $("#prod-body").value.trim();
     if (!title && !body) { showToast("이미지나 문구를 먼저 넣어주세요"); return; }
     const full = (title ? `[상품명] ${title}\n` : "") + (body ? `[상세문구]\n${body}` : "");
+    trackEvent("check");
 
     const activeRules = [
       ...RULES.filter(r => r.cats.includes("all") || r.cats.includes(curCat)),
@@ -677,6 +708,7 @@
   $("#img-input").addEventListener("change", async (e) => {
     const files = [...e.target.files];
     if (!files.length) return;
+    trackEvent("ocr");
     const out = $("#img-results");
     out.innerHTML = "";
     const extracted = [];
@@ -737,6 +769,45 @@
       showToast(`이미지 ${files.length}장에서 글자를 추출해 점검했어요!`);
     } else {
       showToast("이미지에서 읽을 수 있는 글자를 찾지 못했습니다");
+    }
+  });
+
+  let fbType = "단어 추가 요청";
+  $$("#fb-type-chips .chip").forEach(c => c.addEventListener("click", () => {
+    $$("#fb-type-chips .chip").forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    fbType = c.dataset.ftype;
+  }));
+
+  $("#fb-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("#fb-msg").value.trim();
+    const contact = $("#fb-contact").value.trim();
+    if (!msg) { showToast("보내실 내용을 입력해 주세요"); return; }
+    const btn = $("#fb-submit");
+    btn.disabled = true; btn.textContent = "보내는 중...";
+    try {
+      const res = await fetch("https://formsubmit.co/ajax/2026joah@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: `[세이프셀러 피드백] ${fbType}`,
+          _template: "table",
+          유형: fbType,
+          내용: msg,
+          연락처: contact || "(미입력)",
+          페이지: location.href
+        })
+      });
+      if (!res.ok) throw new Error("submit failed");
+      trackEvent("feedback");
+      $("#fb-msg").value = "";
+      $("#fb-done").classList.remove("hidden");
+      showToast("의견이 전달되었습니다!");
+    } catch {
+      showToast("전송 중 오류가 났어요. 잠시 후 다시 시도해 주세요");
+    } finally {
+      btn.disabled = false; btn.textContent = "의견 보내기";
     }
   });
 
