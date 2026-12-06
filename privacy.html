@@ -218,11 +218,12 @@
       <li>확장프로그램은 자체 서버와 통신하지 않으며, 방문 통계 도구도 넣지 않았습니다.</li>
     </ul>
     <div class="box">
-      <dl class="kv">
-        <dt>요청 권한</dt><dd><b>activeTab</b> — 이용자가 버튼을 누른 그 탭에 한해, 그때만 화면 글자를 읽기 위해 사용</dd>
-        <dt></dt><dd><b>scripting</b> — 위 읽기 동작을 현재 탭 안에서 실행하기 위해 사용</dd>
-        <dt>권한 외</dt><dd>호스트 전체 접근(<code>&lt;all_urls&gt;</code>), 탭 목록·기록 열람, 저장소·네트워크 권한은 요청하지 않습니다.</dd>
-      </dl>
+      <p style="margin-bottom:6px;"><b>요청하는 권한 — 두 가지뿐입니다</b></p>
+      <ul style="margin-bottom:8px;">
+        <li><b>activeTab</b> — 이용자가 버튼을 누른 그 탭에 한해, 그때만 화면 글자를 읽기 위해 사용</li>
+        <li><b>scripting</b> — 위 읽기 동작을 현재 탭 안에서 실행하기 위해 사용</li>
+      </ul>
+      <p><b>요청하지 않는 권한</b> — 웹사이트 전체 접근(&lt;all_urls&gt;), 탭 목록·브라우징 기록 열람, 저장소, 네트워크·호스트 권한은 요청하지 않습니다.</p>
     </div>
 
     <h3>3-4. 익명 방문 통계 (GoatCounter)</h3>
