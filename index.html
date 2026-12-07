@@ -356,6 +356,19 @@
   @media (max-width: 480px) {
     .promo-cta { margin-left: 0; width: 100%; }
   }
+
+  /* 점검 결과 카드 하단: 판매 페이지 전환 링크 */
+  .result-cta {
+    display: block; margin-top: 12px; padding: 10px 12px;
+    border: 1px dashed var(--line); border-radius: 12px;
+    background: var(--card-sub); color: var(--text-2); text-decoration: none;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .result-cta:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .result-cta:active { transform: scale(0.997); }
+  .result-cta-q { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; line-height: 1.45; }
+  .result-cta-go { display: block; font-size: 12.5px; font-weight: 800; color: var(--accent); line-height: 1.5; letter-spacing: -0.01em; }
+  .result-cta-go .price { color: var(--text-2); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -474,6 +487,13 @@
 
         <div class="label"><span>발견된 항목 및 대체 제안</span><span class="sub">법령 기준일: 2026-12-07</span></div>
         <div id="issues-list"></div>
+
+        <a class="result-cta" href="https://litt.ly/joah26" target="_blank" rel="noopener noreferrer" data-goatcounter-click="safeseller/result_ppt24"
+           aria-label="금지어 안심 5업종 상세페이지 PPT 24장 보러가기 (새 창)">
+          <span class="result-cta-q" id="result-cta-q">이 표현들 직접 고치기 번거로우면?</span>
+          <span class="result-cta-go">금지어 안심 5업종 상세페이지 PPT 24장 · <span class="price">19,000원</span> <span aria-hidden="true">→</span></span>
+        </a>
+
         <div class="note" style="margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--card-sub); border:1px solid var(--line);">
           ⚖️ <b>참고용 안내:</b> 본 결과는 사전 예방용 참고 자료이며, 법적 적합성이나 마켓 최종 심의를 보증하지 않습니다. ‘조건부 주의’ 항목(1위·100%·특허 등)은 공인 증빙·근거를 함께 표기할 경우 사용 가능합니다.
         </div>
@@ -780,6 +800,9 @@
         <div class="issue-fix"><span>✨ 이렇게 바꿔보세요: <b>${esc(r.fix)}</b></span></div>
       </div>
     `).join("") : `<div class="note" style="color:var(--ok); margin:0;">주요 금지어나 과대광고 표현이 발견되지 않았습니다. (최종 심의는 근거 자료와 문맥을 함께 확인하세요.)</div>`;
+
+    const ctaQ = $("#result-cta-q");
+    if (ctaQ) ctaQ.textContent = found.length ? "이 표현들 직접 고치기 번거로우면?" : "안전한 문구로 상세페이지를 바로 만들고 싶다면?";
 
     $("#result-empty").classList.add("hidden");
     $("#result-body").classList.remove("hidden");
