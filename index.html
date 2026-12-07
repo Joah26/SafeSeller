@@ -440,7 +440,7 @@
         </div>
         <textarea id="safe-draft-box" readonly style="min-height:96px; margin-bottom:16px;"></textarea>
 
-        <div class="label"><span>발견된 항목 및 대체 제안</span><span class="sub">법령 기준일: 2026-12-05</span></div>
+        <div class="label"><span>발견된 항목 및 대체 제안</span><span class="sub">법령 기준일: 2026-12-07</span></div>
         <div id="issues-list"></div>
         <div class="note" style="margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--card-sub); border:1px solid var(--line);">
           ⚖️ <b>참고용 안내:</b> 본 결과는 사전 예방용 참고 자료이며, 법적 적합성이나 마켓 최종 심의를 보증하지 않습니다. ‘조건부 주의’ 항목(1위·100%·특허 등)은 공인 증빙·근거를 함께 표기할 경우 사용 가능합니다.
@@ -494,7 +494,7 @@
   <!-- TAB 3: 안내 -->
   <section id="tab-plan" class="grid hidden">
     <div class="card">
-      <div class="label"><span>세이프셀러 무료 베타 안내</span><span class="sub">기준일: 2026-12-05</span></div>
+      <div class="label"><span>세이프셀러 무료 베타 안내</span><span class="sub">기준일: 2026-12-07</span></div>
       <p style="font-size:13.5px; color:var(--text-2); margin:0 0 12px;">
         현재 베타 기간 동안 회원가입 없이 모든 금지어·상세페이지 이미지 OCR 점검 기능을 무료로 쓰실 수 있습니다.
       </p>
@@ -510,15 +510,18 @@
       <div class="issue" style="margin-bottom:10px;">
         <div class="issue-head">
           <span class="issue-word">주요 점검 기준 및 공식 출처</span>
-          <span class="issue-law">2026-12-05 업데이트</span>
+          <span class="issue-law">2026-12-07 업데이트</span>
         </div>
         <div class="issue-desc" style="margin-bottom:0;">
           • <b>절대 금지 권장:</b> 화장품법·식품표시광고법·약사법상 의약품·질병 치료 오인 표현, 상표권 침해<br>
           • <b>조건부 주의(증빙 시 가능):</b> 표시광고법상 ‘1위·100%·최초·항균 99.9%·특허’ 등 객관적 근거·인증번호 병기 필요 표현<br>
           • <b>이미지 규격:</b> 스마트스토어(가로 860px 이하 / 20MB)·쿠팡(가로 780px 이하 / 10MB)<br>
+          • <b>2026-12 신규 반영:</b> 식약처 「식품등의 부당한 표시·광고 가이드라인」·「화장품 표시·광고 관리 지침」(2026-11-30 개정)·공정위·기후부 「환경성 표시·광고 가이드라인」(2026-11-30)<br>
           • <b>공식 참고 링크:</b>
           <a href="https://safety.smartstore.naver.com/main/rules/safety/deceptive" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">스마트스토어 안전거래 가이드</a> ·
           <a href="https://marketplace.coupang.com/information-center/coupang-intellectual-property-policy" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">쿠팡 지재권 정책</a> ·
+          <a href="https://www.mfds.go.kr/brd/m_99/view.do?seq=50555" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">식약처 화장품 부당광고 적발(2026-12-01)</a> ·
+          <a href="https://www.ftc.go.kr/www/selectBbsNttView.do?bordCd=3&key=12&nttSn=48293" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">공정위 환경성 표시·광고 가이드라인</a> ·
           <a href="https://www.law.go.kr" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">국가법령정보센터</a>
         </div>
       </div>
@@ -683,8 +686,11 @@
     ];
 
     const found = [];
+    const lowerFull = full.toLowerCase();
     for (const r of activeRules) {
-      if (full.toLowerCase().includes(r.word.toLowerCase())) found.push(r);
+      let hay = lowerFull;
+      if (r.except) for (const x of r.except) hay = hay.split(x.toLowerCase()).join(" ");
+      if (hay.includes(r.word.toLowerCase())) found.push(r);
     }
 
     if (title && /[★☆♥♡◆◇■□【】\[\]!]/.test(title)) {
