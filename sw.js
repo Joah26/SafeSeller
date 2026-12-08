@@ -1,4 +1,4 @@
-const CACHE = "safeseller-v8";
+const CACHE = "safeseller-v9";
 const ASSETS = ["./", "./index.html", "./rules.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

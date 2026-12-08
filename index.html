@@ -357,6 +357,24 @@
     .promo-cta { margin-left: 0; width: 100%; }
   }
 
+  /* 무료 도구 연결: 세이프마진(마진·수수료 계산기) */
+  .promo-card.promo-free {
+    background: linear-gradient(135deg, #ecfdf5 0%, var(--card) 65%);
+  }
+  .promo-card.promo-free .promo-icon {
+    background: linear-gradient(135deg, #047857, #0d9488);
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+  }
+  .promo-card.promo-free .promo-cta {
+    background: linear-gradient(135deg, #047857, #0d9488);
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.28);
+  }
+  .promo-badge {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    background: #047857; color: #fff; font-size: 10.5px; font-weight: 800;
+    vertical-align: 1px; letter-spacing: 0;
+  }
+
   /* 점검 결과 카드 하단: 판매 페이지 전환 링크 */
   .result-cta {
     display: block; margin-top: 12px; padding: 10px 12px;
@@ -594,6 +612,19 @@
       <span class="promo-sub">화장품·식품·주방·정리·의류 · 합법 대체 카피 · 파워포인트에서 바로 편집</span>
     </span>
     <span class="promo-cta">19,000원 · 보러가기 <span aria-hidden="true">→</span></span>
+  </a>
+
+  <!-- 세이프셀러로 점검한 셀러를 위한 무료 계산기(세이프마진) 연결 -->
+  <a class="promo-card promo-free" href="https://joah26.github.io/SafeMargin/" target="_blank" rel="noopener noreferrer" data-goatcounter-click="safeseller/safemargin"
+     aria-label="무료 마진·수수료 계산기 세이프마진 열기 (새 창)">
+    <span class="promo-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h2"/><path d="M8 16h2"/><path d="M14 11h2"/><path d="M14 16h2"/></svg>
+    </span>
+    <span class="promo-text">
+      <span class="promo-title">세이프마진 · 1초 마진·수수료 계산기<span class="promo-badge">무료</span></span>
+      <span class="promo-sub">스마트스토어·쿠팡 윙·자사몰 순이익 · 손익분기 ROAS · 부가세까지 한 화면</span>
+    </span>
+    <span class="promo-cta">회원가입 없이 계산하기 <span aria-hidden="true">→</span></span>
   </a>
 
   <footer class="app-footer">
