@@ -506,6 +506,12 @@
         <div class="label"><span>발견된 항목 및 대체 제안</span><span class="sub">법령 기준일: 2026-12-07</span></div>
         <div id="issues-list"></div>
 
+        <div style="margin:12px 0 6px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-ghost btn-sm ss-pro-btn" id="btn-pro-report" type="button">
+            📄 검수 리포트 PDF · 다중 이미지 일괄 점검 <span class="ss-pro-tag">PRO</span>
+          </button>
+        </div>
+
         <a class="result-cta" href="https://litt.ly/joah26" target="_blank" rel="noopener noreferrer" data-goatcounter-click="safeseller/result_ppt24"
            aria-label="금지어 안심 5업종 상세페이지 PPT 24장 보러가기 (새 창)">
           <span class="result-cta-q" id="result-cta-q">이 표현들 직접 고치기 번거로우면?</span>
@@ -966,7 +972,84 @@
   setGauge(null);
   renderCustomWords();
   renderHistory();
+
+  const proBtn = $("#btn-pro-report");
+  const proModal = $("#ss-pro-modal");
+  const proClose = $("#ss-pro-close");
+  const proForm = $("#ss-pro-form");
+  if (proBtn && proModal) {
+    proBtn.addEventListener("click", () => {
+      trackEvent("pro-interest");
+      proModal.classList.remove("hidden");
+    });
+    if (proClose) proClose.addEventListener("click", () => proModal.classList.add("hidden"));
+    proModal.addEventListener("click", (e) => { if (e.target === proModal) proModal.classList.add("hidden"); });
+    if (proForm) {
+      proForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const contact = $("#ss-pro-contact").value.trim();
+        if (!contact) return;
+        const sbtn = $("#ss-pro-submit");
+        sbtn.disabled = true; sbtn.textContent = "등록 중...";
+        try {
+          const res = await fetch("https://formsubmit.co/ajax/2026joah@gmail.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              _subject: "[세이프셀러 Pro 알림 신청]",
+              _template: "table",
+              연락처: contact,
+              페이지: location.href
+            })
+          });
+          if (!res.ok) throw new Error("fail");
+          trackEvent("pro-waitlist");
+          $("#ss-pro-contact").value = "";
+          $("#ss-pro-done").classList.remove("hidden");
+          showToast("출시 알림이 등록되었습니다!");
+        } catch {
+          showToast("잠시 후 다시 시도해 주세요");
+        } finally {
+          sbtn.disabled = false; sbtn.textContent = "출시 알림 받기";
+        }
+      });
+    }
+  }
 })();
 </script>
+<style>
+.ss-pro-btn{border:1px solid #6366f1 !important;color:#4f46e5 !important;background:#eef2ff !important;font-weight:700 !important;gap:6px}
+.ss-pro-btn:hover{background:#e0e7ff !important}
+.ss-pro-tag{font-size:10px;padding:1px 6px;border-radius:999px;background:#4f46e5;color:#fff;font-weight:800;letter-spacing:.04em}
+.ss-pro-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.ss-pro-backdrop.hidden{display:none}
+.ss-pro-card{width:100%;max-width:420px;background:var(--card, #fff);color:var(--ink, #0f172a);border-radius:18px;padding:22px;box-shadow:0 24px 48px rgba(15,23,42,.25);position:relative}
+.ss-pro-close{position:absolute;top:14px;right:14px;border:0;background:var(--card-sub, #f1f5f9);color:var(--muted, #475569);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+.ss-pro-badge{display:inline-block;font-size:11px;font-weight:800;color:#4f46e5;background:#eef2ff;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.ss-pro-card h3{margin:0 0 8px;font-size:18px;line-height:1.35}
+.ss-pro-card p{margin:0 0 12px;font-size:13.5px;color:var(--muted, #475569);line-height:1.55}
+.ss-pro-list{margin:0 0 16px;padding-left:18px;font-size:13.5px;line-height:1.65}
+.ss-pro-form{display:flex;gap:8px}
+.ss-pro-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line, #cbd5e1);border-radius:10px;font-size:13.5px}
+.ss-pro-form button{padding:10px 14px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+</style>
+<div class="ss-pro-backdrop hidden" id="ss-pro-modal">
+  <div class="ss-pro-card" role="dialog" aria-modal="true" aria-labelledby="ss-pro-title">
+    <button class="ss-pro-close" id="ss-pro-close" type="button" aria-label="닫기">×</button>
+    <span class="ss-pro-badge">PRO 준비 중 · 월 4,900원 예정</span>
+    <h3 id="ss-pro-title">검수 리포트 PDF · 다중 이미지 일괄 점검</h3>
+    <p>상세페이지가 긴 셀러·대행사를 위한 Pro 기능을 곧 열어 드려요.</p>
+    <ul class="ss-pro-list">
+      <li>상세페이지 이미지 <b>최대 20장 한 번에</b> 일괄 OCR·금지어 점검</li>
+      <li>수정 전/후 비교 <b>검수 리포트 PDF</b> 다운로드</li>
+      <li>브랜드 맞춤 <b>금지어 프리셋</b> 클라우드 저장</li>
+    </ul>
+    <form class="ss-pro-form" id="ss-pro-form">
+      <input id="ss-pro-contact" type="text" placeholder="이메일 또는 스레드 ID (오픈 시 7일 무료권)" required>
+      <button id="ss-pro-submit" type="submit">출시 알림 받기</button>
+    </form>
+    <div class="note hidden" id="ss-pro-done" style="margin-top:10px;color:var(--ok);font-weight:700;">✅ 신청 완료! 오픈하자마자 가장 먼저 안내해 드릴게요.</div>
+  </div>
+</div>
 </body>
 </html>
