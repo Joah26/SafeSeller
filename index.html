@@ -592,7 +592,7 @@
           • <b>절대 금지 권장:</b> 화장품법·식품표시광고법·약사법상 의약품·질병 치료 오인 표현, 상표권 침해<br>
           • <b>조건부 주의(증빙 시 가능):</b> 표시광고법상 ‘1위·100%·최초·항균 99.9%·특허’ 등 객관적 근거·인증번호 병기 필요 표현<br>
           • <b>이미지 규격:</b> 스마트스토어(가로 860px 이하 / 20MB)·쿠팡(가로 780px 이하 / 10MB)<br>
-          • <b>2026-12 신규 반영:</b> 식약처 「식품등의 부당한 표시·광고 가이드라인」·「화장품 표시·광고 관리 지침」(2026-11-30 개정)·공정위·기후부 「환경성 표시·광고 가이드라인」(2026-11-30)·한국소비자원 항노화·노화 표방 부당광고 점검(2026.12)<br>
+          • <b>2026-12 신규 반영:</b> 식약처 「식품등의 부당한 표시·광고 가이드라인」·「화장품 표시·광고 관리 지침」(2026-11-30 개정)·공정위·기후부 「환경성 표시·광고 가이드라인」(2026-11-30)·한국소비자원 항노화·NMN 식품 부당광고 점검(2026.12)<br>
           • <b>공식 참고 링크:</b>
           <a href="https://safety.smartstore.naver.com/main/rules/safety/deceptive" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">스마트스토어 안전거래 가이드</a> ·
           <a href="https://marketplace.coupang.com/information-center/coupang-intellectual-property-policy" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">쿠팡 지재권 정책</a> ·
@@ -600,6 +600,9 @@
           <a href="https://www.ftc.go.kr/www/selectBbsNttView.do?bordCd=3&key=12&nttSn=48293" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">공정위 환경성 표시·광고 가이드라인</a> ·
           <a href="https://www.law.go.kr" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">국가법령정보센터</a>
         </div>
+      </div>
+      <div class="note" style="margin:0 0 10px;">
+        공백을 넣어도 빼도 같은 표현으로 점검합니다. ‘노화 방지’와 ‘노화방지’, ‘주름개선’과 ‘주름 개선’ 모두 잡힙니다.
       </div>
       <div class="note" style="margin:0;">
         ⚖️ 본 서비스의 점검 결과는 사전 예방을 돕기 위한 참고 자료이며, 법적 적합성이나 마켓 최종 심의를 보증하지 않습니다.
@@ -775,6 +778,101 @@
   }
   $("#btn-clear-hist").addEventListener("click", () => { localStorage.removeItem("safeseller_history"); renderHistory(); showToast("기록을 비웠습니다"); });
 
+  // ── 공백 무시 매칭 엔진 (runCheck와 단위 테스트가 함께 쓰는 DOM 비의존 순수 함수) ──
+  // '노화 방지' ↔ '노화방지', '주름개선' ↔ '주름 개선'처럼 공백·줄바꿈 유무와 상관없이
+  // 같은 표현으로 보고, 원문에서의 위치(인덱스)를 그대로 돌려준다.
+
+  // 공백을 뺀 문자열과, 그 글자들이 원문에서 있던 위치를 만든다.
+  function normMap(text) {
+    const chars = [], idx = [];
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (/\s/.test(ch)) continue;
+      const lc = ch.toLowerCase();
+      chars.push(lc.length === 1 ? lc : ch);
+      idx.push(i);
+    }
+    return { str: chars.join(""), idx };
+  }
+
+  // 공백을 뺀 문자열에서 key가 나오는 모든 구간을 원문 기준으로 환산한다.
+  function spansForKey(normText, normIdx, key) {
+    const out = [];
+    if (!key || key.length > normText.length) return out;
+    let from = 0, at;
+    while ((at = normText.indexOf(key, from)) !== -1) {
+      out.push({ start: normIdx[at], end: normIdx[at + key.length - 1] + 1 });
+      from = at + key.length;
+    }
+    return out;
+  }
+
+  const spansOverlap = (a, b) => a.start < b.end && b.start < a.end;
+
+  // 짧은 영문 규칙(st·NMN)이 'BEST'·'Instagram' 같은 다른 영단어 속에서 걸리지 않게,
+  // 앞뒤 글자가 영문자면 건너뛴다. ('나이키st'·'nike st'·'NMN500'은 그대로 잡힌다)
+  const needsWordEdge = (word) => /^[A-Za-z]+$/.test(word) && word.length <= 4;
+  const isAsciiLetter = (ch) => !!ch && /[A-Za-z]/.test(ch);
+
+  // 규칙 목록에서 원문에 실제로 등장한 표현과 그 구간을 뽑는다.
+  // except(예: '에코백'·'에코 백') 구간만 빼고, 같은 글에 있는 다른 '에코'는 그대로 잡는다.
+  function matchRules(text, rules) {
+    const { str, idx } = normMap(text);
+    const excepts = [];
+    for (const r of rules) for (const x of (r.except || [])) excepts.push(...spansForKey(str, idx, normMap(x).str));
+    const out = [];
+    for (const r of rules) {
+      const key = normMap(r.word).str;
+      if (!key) continue;
+      let spans = spansForKey(str, idx, key).filter(sp => !excepts.some(ex => spansOverlap(sp, ex)));
+      if (needsWordEdge(r.word)) spans = spans.filter(sp => !isAsciiLetter(text[sp.start - 1]) && !isAsciiLetter(text[sp.end]));
+      if (spans.length) out.push({ rule: r, spans });
+    }
+    return out;
+  }
+
+  // 표시할 구간을 정한다. 긴 표현이 우선(예: '여드름 치료' > '치료'), 겹치는 구간은 한 번만.
+  function buildMarks(matches) {
+    const ordered = [...matches].sort((a, b) => normMap(b.rule.word).str.length - normMap(a.rule.word).str.length);
+    const marks = [];
+    for (const m of ordered) {
+      for (const sp of m.spans) {
+        if (marks.some(x => spansOverlap(sp, x))) continue;
+        marks.push({ start: sp.start, end: sp.end, level: m.rule.level, rule: m.rule });
+      }
+    }
+    return marks.sort((a, b) => a.start - b.start);
+  }
+
+  // 교정 초안에 넣을 문구. null이면 원문을 그대로 둔다.
+  function fixFor(rule) {
+    const fix = rule.fix || "";
+    if (!fix) return null;
+    if (fix.startsWith("(")) return fix.includes("삭제") ? "" : null;
+    return fix.split(/\s·\s/)[0].trim();
+  }
+
+  function renderMarked(text, marks) {
+    let out = "", pos = 0;
+    for (const m of marks) {
+      out += esc(text.slice(pos, m.start)) +
+        `<mark class="${m.level === "danger" ? "hi-danger" : "hi-warn"}">${esc(text.slice(m.start, m.end))}</mark>`;
+      pos = m.end;
+    }
+    return out + esc(text.slice(pos));
+  }
+
+  function renderSafeDraft(text, marks) {
+    let out = "", pos = 0;
+    for (const m of marks) {
+      const rep = fixFor(m.rule);
+      out += text.slice(pos, m.start) + (rep === null ? text.slice(m.start, m.end) : rep);
+      pos = m.end;
+    }
+    return (out + text.slice(pos)).replace(/  +/g, " ").trim();
+  }
+  // ── 공백 무시 매칭 엔진 끝 ──
+
   function runCheck() {
     const title = $("#prod-title").value.trim();
     const body = $("#prod-body").value.trim();
@@ -787,13 +885,8 @@
       ...getCustomWords().map(w => ({ word: w, cats: ["all"], level: "danger", law: "내 금지어 사전", desc: "직접 등록한 금지어/상표입니다.", fix: "(삭제)" }))
     ];
 
-    const found = [];
-    const lowerFull = full.toLowerCase();
-    for (const r of activeRules) {
-      let hay = lowerFull;
-      if (r.except) for (const x of r.except) hay = hay.split(x.toLowerCase()).join(" ");
-      if (hay.includes(r.word.toLowerCase())) found.push(r);
-    }
+    const matches = matchRules(full, activeRules);
+    const found = matches.map(m => m.rule);
 
     if (title && /[★☆♥♡◆◇■□【】\[\]!]/.test(title)) {
       found.push({ word: "상품명 특수문자", level: "warn", law: "스마트스토어·쿠팡 정책", desc: "★♥【】! 같은 특수문자는 검색 품질 저하·노출 제한 사유가 됩니다.", fix: "특수문자 제거" });
@@ -816,17 +909,9 @@
       ? `<span class="pill danger">사용 금지 권장 ${dCount}</span><span class="pill warn">조건부 주의(증빙 확인) ${wCount}</span>`
       : `<span class="pill ok">위험 표현 없음</span>`;
 
-    let html = esc(full), safe = full;
-    const wordRules = found.filter(r => full.toLowerCase().includes(r.word.toLowerCase())).sort((a, b) => b.word.length - a.word.length);
-    for (const r of wordRules) {
-      const re = new RegExp(r.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-      html = html.replace(re, m => `<mark class="${r.level === "danger" ? "hi-danger" : "hi-warn"}">${m}</mark>`);
-      if (r.fix && !r.fix.startsWith("(")) safe = safe.replace(re, r.fix.split("·")[0].trim());
-      else if (r.fix && r.fix.includes("삭제")) safe = safe.replace(re, "");
-    }
-
-    $("#highlighted-box").innerHTML = html;
-    $("#safe-draft-box").value = safe.replace(/  +/g, " ").trim();
+    const marks = buildMarks(matches);
+    $("#highlighted-box").innerHTML = renderMarked(full, marks);
+    $("#safe-draft-box").value = renderSafeDraft(full, marks);
     $("#issues-list").innerHTML = found.length ? found.map(r => `
       <div class="issue ${r.level}">
         <div class="issue-head">
