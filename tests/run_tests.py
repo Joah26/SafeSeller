@@ -129,8 +129,43 @@ ok("교정: 상품명 라벨 유지", draft("[상품명] 노화방지 크림").i
 // ── 10. 줄바꿈을 사이에 둔 표현 ──
 ok("줄바꿈 사이 매칭", has("피부\n재생 크림", "피부 재생"), words("피부\n재생 크림").join(","));
 
+// ── 10-1. 2026-12-21 신규 7종 (난임·불임·여성질환 · 전문의 추천) ──
+const new6 = ["난임", "불임", "임신 성공", "자궁내막증", "자궁근종", "생리통"];
+const byWord = (w) => DB.filter(r => r.word === w)[0] || {};
+for (const w of new6) {
+  const r = byWord(w);
+  ok("신규 규칙 존재: " + w, !!r.word);
+  ok("신규 규칙 danger: " + w, r.level === "danger", r.level);
+  ok("신규 규칙 cats=food,health: " + w, JSON.stringify(r.cats) === '["food","health"]', JSON.stringify(r.cats));
+  ok("신규 규칙 law: " + w, r.law === "식품표시광고법 제8조·식약처 부당광고 적발(2026.12)", r.law);
+  ok("신규 규칙 순화 fix: " + w, typeof r.fix === "string" && r.fix.length > 0 && r.fix.indexOf("(") !== 0, r.fix);
+}
+const senior = byWord("전문의 추천");
+ok("전문의 추천 존재", !!senior.word);
+ok("전문의 추천 danger", senior.level === "danger", senior.level);
+ok("전문의 추천 cats=cosmetic,food,health", JSON.stringify(senior.cats) === '["cosmetic","food","health"]', JSON.stringify(senior.cats));
+ok("전문의 추천 law", (senior.law || "").indexOf("식품표시광고법 제8조 제1항 제11호") !== -1 && (senior.law || "").indexOf("AI 가상 전문가") !== -1, senior.law);
+ok("전문의 추천 fix=(삭제 필수)", senior.fix === "(삭제 필수)", senior.fix);
+const newDetect = [
+  ["난임 극복", "난임"], ["난임탈출 프로젝트", "난임"], ["불임 부부", "불임"],
+  ["임신 성공", "임신 성공"], ["임신성공률", "임신 성공"], ["자궁내막증에 좋은", "자궁내막증"],
+  ["자궁근종 영양제", "자궁근종"], ["생리통 완화", "생리통"], ["생리통완화", "생리통"],
+  ["전문의 추천", "전문의 추천"], ["전문의추천 크림", "전문의 추천"],
+];
+for (const [text, word] of newDetect) {
+  ok("신규 탐지: " + text, has(text, word), words(text).join(","));
+}
+ok("난임 하이라이트", JSON.stringify(markTexts("난임 극복")) === '["난임"]', JSON.stringify(markTexts("난임 극복")));
+ok("생리통 완화 하이라이트", JSON.stringify(markTexts("생리통 완화")) === '["생리통"]', JSON.stringify(markTexts("생리통 완화")));
+ok("전문의 추천 교정 삭제", draft("전문의 추천 크림").trim() === "크림", draft("전문의 추천 크림"));
+ok("난임 교정 순화", draft("난임 극복").indexOf("예비 부모 데일리 케어") !== -1, draft("난임 극복"));
+ok("임신 성공 교정 순화", draft("임신성공").indexOf("건강한 가족 계획") !== -1, draft("임신성공"));
+ok("생리통 교정 순화", draft("생리통 완화").indexOf("편안한 그날 케어") !== -1, draft("생리통 완화"));
+ok("신규 규칙 오탐 없음(임신 준비)", !has("임신 준비에 좋은 엽산", "임신 성공"), words("임신 준비에 좋은 엽산").join(","));
+ok("신규 규칙 오탐 없음(전문가 추천)", !has("전문가가 추천한", "전문의 추천"), words("전문가가 추천한").join(","));
+
 // ── 11. DB 무결성 ──
-ok("규칙 개수 111", DB.length === 111, DB.length);
+ok("규칙 개수 118", DB.length === 118, DB.length);
 ok("모든 규칙 필수 필드", DB.every(r => typeof r.word === "string" && r.word.length && Array.isArray(r.cats) && r.cats.length && (r.level === "danger" || r.level === "warn") && r.law && r.desc && r.fix));
 ok("규칙 단어 중복 없음", new Set(DB.map(r => r.word)).size === DB.length);
 ok("빈 키 없음", DB.every(r => normMap(r.word).str.length > 0));
